@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Spleenteur</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#07130d;--card:#10241a;--ink:#e9ffe0;--mute:#8fb98c;--accent:#9be04a;--line:#24442f;--wa:#25d366;--cardA:rgba(14,32,22,.9)}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;padding:16px 16px 150px}
+h1{font-size:26px;margin:8px 0 4px}
+.sub{color:var(--mute);margin:0 0 18px;font-family:system-ui,sans-serif;font-size:14px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.ico{width:60px;height:64px;border-radius:12px;background:var(--bg);display:grid;place-items:center;flex:none}
+.info{flex:1;min-width:0}
+.name{font-weight:700;font-size:16px}
+.desc{font-family:system-ui,sans-serif;font-size:12.5px;color:var(--mute);margin:2px 0}
+.price{font-family:system-ui,sans-serif;font-weight:600;color:var(--accent)}
+.qty{display:flex;align-items:center;gap:8px;font-family:system-ui,sans-serif}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.qty span{min-width:18px;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));font-family:system-ui,sans-serif}
+.bar input,.bar textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px;margin-bottom:6px;font:inherit;font-size:14px}
+.send{width:100%;border:0;border-radius:12px;background:var(--wa);color:#073b1c;font-weight:700;font-size:16px;padding:14px}
+.send:disabled{opacity:.45}
+.err{color:#d6453d;font-size:12px;min-height:14px}
+
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1{font-size:30px;letter-spacing:.5px}
+h1 span{display:inline-block;animation:drop .7s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes drop{from{opacity:0;transform:translateY(-26px) rotate(-8deg)}to{opacity:1;transform:none}}
+.item{background:var(--cardA);animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both;transition:transform .2s,box-shadow .2s}
+.item.has{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.bar{background:var(--cardA);}
+.qty button{transition:transform .12s}
+.qty button:active{transform:scale(.8)}
+.qty span.bump{animation:bump .3s}
+@keyframes bump{40%{transform:scale(1.6);color:var(--accent)}}
+.bb{opacity:.8}
+.item.has .bb{animation:rise 2.4s linear infinite}
+@keyframes rise{0%{transform:translateY(4px);opacity:0}20%{opacity:.8}100%{transform:translateY(-16px);opacity:0}}
+.ico svg{transition:transform .3s}
+.item.has .ico svg{transform:rotate(-8deg) scale(1.08)}
+
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(37,211,102,.25)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+h1{font-family:Bungee,Impact,sans-serif;font-weight:400;color:var(--accent);text-shadow:0 0 14px rgba(155,224,74,.55),0 0 2px #d8ff7a}
+.portal{position:fixed;top:-170px;right:-170px;width:380px;height:380px;border-radius:50%;z-index:-2;pointer-events:none;opacity:.5;
+  background:conic-gradient(#9be04a,#1d6b2f,#d8ff7a,#2f8f3a,#9be04a);
+  -webkit-mask:radial-gradient(circle,transparent 36%,#000 40%,#000 60%,transparent 70%);mask:radial-gradient(circle,transparent 36%,#000 40%,#000 60%,transparent 70%);
+  }
+@keyframes spin{to{transform:rotate(360deg)}}
+.price{color:#d8ff7a}
+.send{box-shadow:0 0 18px rgba(37,211,102,.35)}
+
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
+body{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.item,.bar{contain:layout paint}
+#bg,.portal{will-change:transform;transform:translateZ(0)}
+.item{animation-fill-mode:backwards}
+
+.form{margin-top:14px;padding:14px;background:var(--cardA);border:1px solid var(--line);border-radius:14px;font-family:system-ui,sans-serif}
+.form h2{margin:0 0 10px;font-size:16px;font-family:Georgia,serif}
+.form input,.form textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:11px;margin-bottom:8px;font:inherit;font-size:16px}
+.bar{padding-top:10px!important;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+body{padding-bottom:100px!important}
+</style>
+</head>
+<body>
+<div class="portal" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<h1 id="brand">Spleenteur</h1>
+<p class="sub">Du Spleen de qualité interdimensionnelle, en flacons de 10 à 100 ml. Choisissez, puis envoyez la commande sur WhatsApp.</p>
+<div id="list"></div>
+<div class="form">
+  <h2>Livraison</h2>
+  <input id="nom" placeholder="Votre nom" autocomplete="name">
+  <textarea id="adr" rows="2" placeholder="Adresse de livraison"></textarea>
+  <div class="err" id="err"></div>
+</div>
+
+
+<div class="bar">
+  <button class="send" id="send" disabled>Envoyer la commande</button>
+</div>
+
+<script>
+// ====== À MODIFIER ======
+const WHATSAPP = "33668439584";   // 0668439584 en format international, sans +
+const DEVISE = "€";
+const PRODUITS = [
+  {id:1, nom:"Spleen 10 ml",  desc:"Flacon 10 ml",  prix:20, ico:"🧴"},
+  {id:2, nom:"Spleen 20 ml",  desc:"Flacon 20 ml",  prix:35, ico:"🧴"},
+  {id:3, nom:"Spleen 30 ml",  desc:"Flacon 30 ml",  prix:50, ico:"🧴"},
+  {id:4, nom:"Spleen 50 ml",  desc:"Flacon 50 ml",  prix:60, ico:"🧴"},
+  {id:5, nom:"Spleen 100 ml", desc:"Flacon 100 ml", prix:110, ico:"🧴"}
+];
+// =========================
+
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch(e){} }
+
+
+function bottle(id){
+  const h = 22 + id*2.6;           // niveau de liquide
+  const y = 54 - h;
+  return `<svg viewBox="0 0 40 58" width="40" height="52" aria-hidden="true">
+    <defs><clipPath id="c${id}"><path d="M10 18h20v30a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z"/></clipPath></defs>
+    <rect x="12" y="3" width="16" height="7" rx="2" fill="var(--ink)"/>
+    <rect x="14" y="10" width="12" height="8" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+    <g clip-path="url(#c${id})">
+      <rect x="8" y="${y}" width="24" height="${h}" fill="var(--accent)" opacity=".8"/>
+      <path d="M8 ${y}q4-3 8 0t8 0t8 0v3H8z" fill="var(--accent)" opacity=".8"/>
+      <circle class="bb" style="animation-delay:0s" cx="15" cy="${y+10}" r="2.2" fill="#fff" opacity=".7"/>
+      <circle class="bb" style="animation-delay:0.6s" cx="24" cy="${y+16}" r="1.6" fill="#fff" opacity=".7"/>
+      <circle class="bb" style="animation-delay:1.2s" cx="19" cy="${y+22}" r="1.2" fill="#fff" opacity=".65"/>
+      <circle class="bb" style="animation-delay:1.8s" cx="26" cy="${y+6}" r="1.1" fill="#fff" opacity=".65"/>
+      <circle class="bb" style="animation-delay:0.9s" cx="14" cy="${y+19}" r="1" fill="#fff" opacity=".6"/>
+    </g>
+    <path d="M10 18h20v30a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M13 22v22" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>
+  </svg>`;
+}
+
+const q = {};
+const $ = id => document.getElementById(id);
+const fmt = n => n.toFixed(2).replace(".", ",") + " " + DEVISE;
+
+$("list").innerHTML = PRODUITS.map(p => `
+  <div class="item">
+    <div class="ico">${bottle(p.id)}</div>
+    <div class="info"><div class="name">${p.nom}</div><div class="desc">${p.desc}</div><div class="price">${fmt(p.prix)}</div></div>
+    <div class="qty"><button data-id="${p.id}" data-d="-1" aria-label="Retirer">−</button><span id="q${p.id}">0</span><button data-id="${p.id}" data-d="1" aria-label="Ajouter">+</button></div>
+  </div>`).join("");
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]");
+  if (!b) return;
+  const id = b.dataset.id;
+  q[id] = Math.max(0, (q[id] || 0) + Number(b.dataset.d));
+  const sp = $("q" + id); sp.textContent = q[id];
+  sp.classList.remove("bump"); void sp.offsetWidth; sp.classList.add("bump");
+  sp.closest(".item").classList.toggle("has", q[id] > 0);
+  maj();
+});
+
+
+// Titre animé lettre par lettre
+const brand = $("brand");
+brand.setAttribute("aria-label", brand.textContent);
+brand.innerHTML = [...brand.textContent].map((c,i)=>`<span aria-hidden="true" style="animation-delay:${i*55}ms">${c}</span>`).join("");
+document.querySelectorAll(".item").forEach((el,i)=>el.style.animationDelay = (500 + i*90) + "ms");
+
+// Fond interactif : bulles qui montent et fuient le doigt / la souris
+(function(){
+  const cv = $("bg"), ctx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, bubbles = [], ptr = {x:-999,y:-999}, col = "31,138,112";
+  function size(){
+    const d = Math.min(devicePixelRatio || 1, 1.5);
+    W = innerWidth; H = innerHeight;
+    cv.width = W*d; cv.height = H*d; ctx.setTransform(d,0,0,d,0,0);
+    const n = Math.round(Math.min(24, W*H/26000));
+    while (bubbles.length < n) bubbles.push(make(true));
+    bubbles.length = n;
+    const a = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    if (/^#/.test(a)) { const v = parseInt(a.slice(1),16); col = [(v>>16)&255,(v>>8)&255,v&255].join(","); }
+  }
+  function make(anywhere){
+    return {x:Math.random()*W, y:anywhere?Math.random()*H:H+30, r:4+Math.random()*16,
+            v:.25+Math.random()*.7, ph:Math.random()*6.28, vx:0};
+  }
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    for (const b of bubbles){
+      b.y -= b.v; b.x += Math.sin(t/1200 + b.ph)*.35 + b.vx; b.vx *= .92;
+      const dx = b.x-ptr.x, dy = b.y-ptr.y, d = Math.hypot(dx,dy);
+      if (d < 120 && d > 0){ const f = (120-d)/120; b.vx += dx/d*f*1.2; b.y += dy/d*f*2.5; }
+      if (b.y < -b.r*2) Object.assign(b, make(false));
+      if (b.x < -30) b.x = W+30; if (b.x > W+30) b.x = -30;
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.283);
+      ctx.fillStyle = `rgba(${col},.09)`; ctx.fill();
+      ctx.strokeStyle = `rgba(${col},.45)`; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.22,0,6.283);
+      ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fill();
+    }
+    if (!reduce && !document.hidden) requestAnimationFrame(draw);
+  }
+  addEventListener("pointermove", e => { ptr.x = e.clientX; ptr.y = e.clientY; }, {passive:true});
+  addEventListener("pointerleave", () => { ptr.x = ptr.y = -999; });
+  addEventListener("pointerdown", e => {          // toucher une bulle la fait éclater
+    for (const b of bubbles) if (Math.hypot(b.x-e.clientX,b.y-e.clientY) < b.r+14) Object.assign(b, make(false));
+  }, {passive:true});
+  addEventListener("resize", size);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !reduce) requestAnimationFrame(draw); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", size);
+  size(); requestAnimationFrame(draw);
+})();
+
+function total(){ return PRODUITS.reduce((s,p) => s + (q[p.id]||0) * p.prix, 0); }
+function maj(){
+  const n = Object.values(q).reduce((a,b) => a+b, 0);
+  $("send").disabled = n === 0;
+  $("send").classList.toggle("on", n > 0);
+  $("send").textContent = n ? `Envoyer la commande (${fmt(total())})` : "Envoyer la commande";
+}
+
+$("send").addEventListener("click", () => {
+  const nom = $("nom").value.trim(), adr = $("adr").value.trim();
+  if (!nom || !adr) { $("err").textContent = "Indiquez votre nom et votre adresse."; (!nom ? $("nom") : $("adr")).scrollIntoView({behavior:"smooth",block:"center"}); (!nom ? $("nom") : $("adr")).focus({preventScroll:true}); return; }
+  $("err").textContent = "";
+  const lignes = PRODUITS.filter(p => q[p.id]).map(p => `• ${q[p.id]} x ${p.nom} = ${fmt(q[p.id]*p.prix)}`);
+  const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  const tgNom = user && user.username ? `\nTelegram : @${user.username}` : "";
+  const msg = `Nouvelle commande Spleenteur\n\n${lignes.join("\n")}\n\nTotal : ${fmt(total())}\n\nNom : ${nom}\nAdresse : ${adr}${tgNom}`;
+  const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+  if (tg && tg.openLink) tg.openLink(url); else window.open(url, "_blank");
+});
+</script>
+</body>
+</html>
